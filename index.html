@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>真心话大冒险抽签 - 整合版</title>
+    <style>
+        /* 1. 基础样式与移动端适配 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 2. Tab 栏样式 */
+        .tabs {
+            display: flex;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn {
+            flex-grow: 1;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #777;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: #1a73e8;
+            border-bottom: 3px solid #1a73e8;
+        }
+
+        /* 3. 内容区与设置区 */
+        .settings-bar {
+            padding: 15px 20px;
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            color: #555;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .settings-bar label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .content-container {
+            flex-grow: 1;
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .content-container.active {
+            display: flex;
+        }
+
+        .version-switcher {
+            display: flex;
+            width: 100%;
+            max-width: 300px;
+            margin-bottom: 25px;
+            background-color: #e0e0e0;
+            border-radius: 8px;
+            padding: 3px;
+        }
+
+        .version-btn {
+            flex-grow: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background-color: transparent;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+
+        .version-btn.active {
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            color: #1a73e8;
+        }
+
+        /* 4. 结果显示区 */
+        .result-box {
+            width: 100%;
+            max-width: 400px;
+            min-height: 150px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 30px;
+            transition: transform 0.5s ease-out;
+        }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #f44336;
+        }
+
+        .result-type-dare .result-title {
+            color: #4CAF50;
+        }
+
+        .result-content {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.4;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: #999;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        /* 5. 按钮样式 */
+        .draw-buttons {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .draw-btn {
+            flex-grow: 1;
+            padding: 15px 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        .btn-truth {
+            background-color: #f44336;
+        }
+
+        .btn-dare {
+            background-color: #4CAF50;
+        }
+
+        .draw-btn:active {
+            transform: scale(0.98);
+        }
+        /* 6. 新增：底部说明样式 */
+        .disclaimer-box {
+            width: 100%;
+            padding: 15px 20px;
+            background-color: #e0e0e0; /* 灰色背景 */
+            color: #555;
+            font-size: 13px;
+            text-align: center; /* 居中对齐 */
+            margin-top: auto; /* 推到底部 */
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="tabs">
+    <div class="tab-btn active" data-tab="tabBasic">题库1</div>
+    <div class="tab-btn" data-tab="tabDeep">题库2</div>
+    <div class="tab-btn" data-tab="tabGames">游戏库</div>
+</div>
+
+<div class="settings-bar">
+    <label>
+        <input type="checkbox" id="nonRepeatToggle" checked onchange="setNonRepeatMode(this.checked)">
+        开启不重复模式（抽完一轮才重置）
+    </label>
+</div>
+
+<div id="tabBasic" class="content-container active">
+    <h2 style="color: #555; margin-top: 10px;">🎉 抽签</h2>
+    <div id="basicResultBox" class="result-box">
+        <div class="result-content">点击下方按钮开始抽取！</div>
+    </div>
+    <div class="draw-buttons">
+        <button class="draw-btn btn-truth" onclick="draw('basic', 'truth')">真心话</button>
+        <button class="draw-btn btn-dare" onclick="draw('basic', 'dare')">大冒险</button>
+    </div>
+</div>
+
+<div id="tabDeep" class="content-container">
+    <h2 style="color: #555; margin-top: 10px;">💖 抽签 </h2>
+    <div class="version-switcher">
+        <button id="deepTruthBtn" class="version-btn active" data-version-type="truth" onclick="setDeepType('truth')">
+            真心话
+        </button>
+        <button id="deepDareBtn" class="version-btn" data-version-type="dare" onclick="setDeepType('dare')">大冒险
+        </button>
+    </div>
+
+    <div id="deepResultBox" class="result-box">
+        <div class="result-content">点击下方按钮开始抽取！</div>
+    </div>
+    <div class="draw-buttons">
+        <button class="draw-btn btn-truth" id="deepDrawBtn" onclick="draw('deep', currentDeepType)">开始抽取</button>
+    </div>
+</div>
+<div id="tabGames" class="content-container">
+    <iframe src="./game.html" width="420"
+            height="800" frameborder="0"></iframe>
+</div>
+<div class="disclaimer-box">
+    💡 小贴士： 抽到的内容仅供参考。如果感到不适或尴尬，请随时跳过、再抽一次，或者自己想一个适合当前氛围的真心话/大冒险！
+</div>
+<script>
+    // =================================================================
+    // 1. 数据定义 (请将您的完整 JSON 粘贴到下方相应的位置)
+    // =================================================================
+    const PLACEHOLDER_DATA = {
+        // **基础版数据（200 T + 200 D）**
+        basic: {
+            truth: [
+                {
+                    "type": "true words",
+                    "content": "如果能拥有一个超能力，你最希望是什么？为什么？",
+                    "description": "了解渴望与价值观"
+                },
+                {
+                    "type": "true words",
+                    "content": "你小时候的梦想职业是什么？现在实现了吗？",
+                    "description": "怀旧与成长话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你手机里最近一张照片是什么？（不涉及隐私请展示）",
+                    "description": "生活状态分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果有机会和一位历史人物或名人共进晚餐，你会选谁？",
+                    "description": "兴趣与偶像话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最受不了别人身上的什么小习惯？",
+                    "description": "了解雷区"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己最大的“反差萌”是什么？",
+                    "description": "自我性格披露"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果明天是世界末日，今晚最后一顿饭想吃什么？",
+                    "description": "美食与喜好"
+                },
+                {
+                    "type": "true words",
+                    "content": "上一次让你笑到肚子痛是因为什么？",
+                    "description": "分享快乐记忆"
+                },
+                {
+                    "type": "true words",
+                    "content": "给一千万但必须离开现在的城市，你愿意吗？",
+                    "description": "价值观测试"
+                },
+                {
+                    "type": "true words",
+                    "content": "你做过最勇敢（或最疯狂）的一件事是什么？",
+                    "description": "高光时刻分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能瞬间学会新技能，你会选什么？",
+                    "description": "了解当前兴趣"
+                },
+                {
+                    "type": "true words",
+                    "content": "在座各位中，第一印象谁的酒量最好？",
+                    "description": "群体互动观察"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么奇怪的收藏癖好？",
+                    "description": "挖掘独特爱好"
+                },
+                {
+                    "type": "true words",
+                    "content": "最近单曲循环的一首歌是什么？",
+                    "description": "音乐品味交流"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果把你的人生拍成电影，你会起什么名字？",
+                    "description": "人生总结"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一部童年动画片是什么？",
+                    "description": "引起年龄共鸣"
+                },
+                {
+                    "type": "true words",
+                    "content": "去KTV你必点的一首歌是什么？",
+                    "description": "聚会预热话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己更像猫还是更像狗？",
+                    "description": "性格投射"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果可以穿越回过去，你最想回到几岁？",
+                    "description": "了解人生遗憾或美好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最害怕的一种动物或昆虫是什么？",
+                    "description": "示弱增加亲近感"
+                },
+                {
+                    "type": "true words",
+                    "content": "你买过最没用但最喜欢的东西是什么？",
+                    "description": "消费观讨论"
+                },
+                {
+                    "type": "true words",
+                    "content": "有没有哪一部电影看哭了你？",
+                    "description": "了解感性一面"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能跟动物对话，你第一句想说什么？",
+                    "description": "展现童心"
+                },
+                {
+                    "type": "true words",
+                    "content": "在朋友眼中，你通常扮演什么角色？",
+                    "description": "自我定位"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最不擅长的一件家务事是什么？",
+                    "description": "生活能力话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果现在说走就走，你最想去哪里旅游？",
+                    "description": "旅行偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有什么别人都不信的奇怪经历吗？",
+                    "description": "悬疑趣味故事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己长得最像哪位明星/卡通人物？",
+                    "description": "外貌调侃"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果荒岛求生，在座里你会选谁做队友？",
+                    "description": "正向选择互动"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最拿手的一道菜是什么？",
+                    "description": "饮食技能"
+                },
+                {
+                    "type": "true words",
+                    "content": "你上一次感到非常尴尬是什么时候？",
+                    "description": "分享糗事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么奇怪的恐惧症？",
+                    "description": "冷知识分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果可以互换人生一天，你想体验谁的生活？",
+                    "description": "好奇心展示"
+                },
+                {
+                    "type": "true words",
+                    "content": "你睡觉有什么特殊的习惯吗？",
+                    "description": "私密生活习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "收到过最奇葩的礼物是什么？",
+                    "description": "吐槽大会"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果这辈子只能吃一种食物，你会选什么？",
+                    "description": "极端选择"
+                },
+                {
+                    "type": "true words",
+                    "content": "你对朋友最看重的一个品质是什么？",
+                    "description": "交友观"
+                },
+                {
+                    "type": "true words",
+                    "content": "最近一次让你感到温暖的小事是什么？",
+                    "description": "正能量分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能给10年前的自己一句话建议，会说什么？",
+                    "description": "成长感悟"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己是什么颜色的性格？",
+                    "description": "抽象性格分析"
+                },
+                {
+                    "type": "true words",
+                    "content": "你是否有过网恋或网友见面的经历？",
+                    "description": "现代社交经历"
+                },
+                {
+                    "type": "true words",
+                    "content": "火灾时除家人宠物外，你只能带一样东西，是什么？",
+                    "description": "最珍视的物品"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一句座右铭或歌词是什么？",
+                    "description": "文化共鸣"
+                },
+                {
+                    "type": "true words",
+                    "content": "有没有大家都喜欢，但你无法接受的食物？",
+                    "description": "口味差异"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己心理年龄是几岁？",
+                    "description": "自我认知"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果有机会去火星单程旅行，你会去吗？",
+                    "description": "冒险精神"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想戒掉的一个坏习惯是什么？",
+                    "description": "坦诚剖析"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果不考虑金钱，你最想从事什么工作？",
+                    "description": "梦想职业"
+                },
+                {
+                    "type": "true words",
+                    "content": "你相信外星人存在吗？",
+                    "description": "脑洞话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "请用三个词形容此时此刻的心情。",
+                    "description": "当下状态"
+                },
+                {
+                    "type": "true words",
+                    "content": "上学时你最擅长的一门科目是什么？",
+                    "description": "学生时代话题，寻找学霸"
+                },
+                {
+                    "type": "true words",
+                    "content": "上学时有没有给老师起过外号？叫什么？",
+                    "description": "调皮回忆，容易引发共鸣"
+                },
+                {
+                    "type": "true words",
+                    "content": "你第一次赚钱（兼职或正式工作）是用在什么地方了？",
+                    "description": "关于独立的第一次记忆"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果必须要在社交媒体上删除一位好友，你会选哪种类型的人？",
+                    "description": "社交边界探讨"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己在爱情里是主动型还是被动型？",
+                    "description": "情感观初步了解"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能拥有哆啦A梦的一个道具，你选哪个？",
+                    "description": "经典怀旧，也是愿望投射"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一道家乡菜是什么？",
+                    "description": "地域文化交流"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么从来不敢尝试的极限运动？",
+                    "description": "胆量与兴趣话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你中了彩票头奖，第一件事是做什么？",
+                    "description": "财富自由后的幻想"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得男女之间有纯友谊吗？",
+                    "description": "经典辩论题，看观点差异"
+                },
+                {
+                    "type": "true words",
+                    "content": "小时候你被父母混合双打（挨揍）通常是因为什么？",
+                    "description": "比惨大会，通常很好笑"
+                },
+                {
+                    "type": "true words",
+                    "content": "你手机里安装的最冷门的一个APP是什么？",
+                    "description": "发现新奇工具或爱好"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能看到自己的未来，你最想知道什么？",
+                    "description": "人生观深度话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一位歌手或乐队是谁？",
+                    "description": "粉丝属性鉴定"
+                },
+                {
+                    "type": "true words",
+                    "content": "在公共场合做过最丢脸的事情是什么？",
+                    "description": "再次挖掘糗事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己最大的优点是什么？（不要谦虚）",
+                    "description": "强制自信，正向反馈"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果变成透明人一天，你会做什么？",
+                    "description": "道德与欲望的幽默测试"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最讨厌的一句“职场黑话”是什么？",
+                    "description": "打工人共鸣"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能和动物交换身体，你想变成什么？",
+                    "description": "轻松想象"
+                },
+                {
+                    "type": "true words",
+                    "content": "最近一次哭是因为什么？",
+                    "description": "情感宣泄，适度深入"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有什么奇怪的强迫症吗？（比如音量必须是偶数）",
+                    "description": "生活细节强迫症"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果世界上只剩下三种颜色，你希望保留哪三种？",
+                    "description": "审美偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想去但还没去过的演唱会是哪一场？",
+                    "description": "愿望清单"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己是感性多一点还是理性多一点？",
+                    "description": "性格分类"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能重选一次大学专业，你会选什么？",
+                    "description": "人生复盘"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一句电影台词是什么？",
+                    "description": "文化品味"
+                },
+                {
+                    "type": "true words",
+                    "content": "有没有哪一刻觉得“自己真的老了”？",
+                    "description": "初老话题，互相调侃"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最害怕变成什么样的大人？",
+                    "description": "价值观底线"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果让你推荐一部电视剧，你会推荐哪部？",
+                    "description": "安利时间"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最理想的周末是怎么过的？",
+                    "description": "生活方式"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有过“似曾相识”（Dejavu）的经历？",
+                    "description": "神秘体验分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果家里只能养一种植物，你会养什么？",
+                    "description": "绿植偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最擅长模仿谁？",
+                    "description": "才艺铺垫"
+                },
+                {
+                    "type": "true words",
+                    "content": "有没有什么歌是你听了就会想跳舞的？",
+                    "description": "节奏感话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得在座谁最可能成为百万富翁？",
+                    "description": "群体互评，气氛活跃"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一道甜点是什么？",
+                    "description": "美食话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能拥有任意门，你现在想去哪里？",
+                    "description": "逃离现实的想象"
+                },
+                {
+                    "type": "true words",
+                    "content": "你小时候有过什么滑稽的绰号？",
+                    "description": "黑历史曝光"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得智商重要还是情商重要？",
+                    "description": "辩论话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最受不了哪种类型的社交动态（朋友圈/说说）？",
+                    "description": "社交吐槽"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果有机会去外太空，你会带哪本书打发时间？",
+                    "description": "阅读品味"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己是早起鸟还是夜猫子？",
+                    "description": "作息习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想拥有的一项艺术技能是什么（画画/乐器等）？",
+                    "description": "艺术向往"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果必须改名，你会给自己起什么名字？",
+                    "description": "命名审美"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一个节日是什么？为什么？",
+                    "description": "节日偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "有没有什么东西是你永远不会吃的？",
+                    "description": "挑食话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己目前最大的压力来源是什么？",
+                    "description": "适度倾诉"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果可以给世界增加一条法律，你会定什么？",
+                    "description": "脑洞大开"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最欣赏的一位异性名人是谁？",
+                    "description": "理想型投射"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最好喝的饮料是什么？",
+                    "description": "饮料安利"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么只有你自己知道的“秘密天赋”？",
+                    "description": "挖掘隐藏技能"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最理想的生活伴侣应该具备哪三个品质？",
+                    "description": "深入了解择偶观（通用品质）"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最大的“罪恶快感”（Guilty Pleasure）是什么？（如看烂剧、吃垃圾食品）",
+                    "description": "分享小缺点，增加真实感"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有收到过非常浪漫或非常搞笑的表白？",
+                    "description": "回忆情感故事，但侧重于过程"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能回到过去，你最想弥补的一个遗憾是什么？",
+                    "description": "适度的沉重，展示人生成长"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得在座谁的衣品是最好的？",
+                    "description": "正向的互评和赞美"
+                },
+                {
+                    "type": "true words",
+                    "content": "你早上起来后做的第一件事是什么？",
+                    "description": "日常习惯分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么迷信或奇怪的仪式（比如考试前必须穿红色）？",
+                    "description": "独特的小习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你能活到100岁，你希望自己在80岁时能保留什么能力？",
+                    "description": "对长寿和健康的展望"
+                },
+                {
+                    "type": "true words",
+                    "content": "你对自己的外貌最满意的一个部位是什么？",
+                    "description": "正向自我认知"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢在什么地方购物（线上或线下）？",
+                    "description": "消费习惯交流"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能对一个陌生人说一句话，你会说什么？",
+                    "description": "社会责任感或幽默感测试"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有收到过最让你难忘的一条微信消息？",
+                    "description": "关于现代通信的记忆"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一本小说或漫画书是什么？",
+                    "description": "阅读和兴趣"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得人生中最重要的“投资”是什么？",
+                    "description": "人生观与价值观"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢哪种类型的聚会？（安静聊天、热闹K歌、户外活动）",
+                    "description": "社交偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么非常想做，但一直拖着没做的事情？",
+                    "description": "拖延症与愿望清单"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你的手机能开口说话，你觉得它会吐槽你什么？",
+                    "description": "幽默的自我反思"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得在座谁最像一个“社交达人”？",
+                    "description": "正面互评，活跃气氛"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己的酒量如何？（用一个比喻来形容）",
+                    "description": "饮酒能力幽默测试"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么不为人知的“童年阴影”？",
+                    "description": "轻松的童年黑历史"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢用什么样的方式放松解压？",
+                    "description": "解压方式分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有试过在睡觉时梦游或说梦话？",
+                    "description": "睡眠习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最好看的服装风格是什么？",
+                    "description": "审美偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最常用的一个口头禅是什么？",
+                    "description": "语言习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢哪种天气？为什么？",
+                    "description": "环境偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有在工作/学习时偷偷摸鱼被抓包的经历？",
+                    "description": "职场/校园小糗事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得哪个城市最适合生活？",
+                    "description": "城市偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么特别想感谢的人？",
+                    "description": "感恩与情感"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最有意思的一门选修课是什么？",
+                    "description": "校园回忆"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为太饿而做过什么奇怪的事情？",
+                    "description": "关于吃货的趣事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一句网络流行语是什么？",
+                    "description": "网络文化交流"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得人类最大的发明是什么？",
+                    "description": "理性思考"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么“身体小秘密”（比如有痣、胎记或奇怪的骨骼）？",
+                    "description": "轻微个人信息分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想拥有哪种交通工具？（跑车、游艇、私人飞机等）",
+                    "description": "物质愿望"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢用什么方式拍照？（自拍、他拍、风景）",
+                    "description": "摄影偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能拥有一个庄园，你会把它建成什么主题？",
+                    "description": "想象力与设计"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得什么年龄段是人生中最美好的时光？",
+                    "description": "时间观探讨"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有试过自己做手工或DIY？",
+                    "description": "动手能力"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能选一种动物作为你的图腾，你会选什么？",
+                    "description": "精神象征"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢去哪里旅行？（山川、大海、城市）",
+                    "description": "旅行地偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为看书/追剧而熬夜到天亮的经历？",
+                    "description": "沉迷经历"
+                },
+                {
+                    "type": "true words",
+                    "content": "你在社交平台上最关注哪位博主或KOL？",
+                    "description": "信息来源与兴趣点"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有被别人误会过什么事情？",
+                    "description": "误会澄清，加深理解"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最能代表你的一个形容词是什么？",
+                    "description": "简单自我总结"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有在公交或地铁上遇到过有趣的陌生人？",
+                    "description": "偶遇故事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得人与人之间相处，信任和理解哪个更重要？",
+                    "description": "社交哲学"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想对未来三年的自己说什么？",
+                    "description": "立下FLAG，激励自己"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有过“一见钟情”的经历？",
+                    "description": "轻微情感话题"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢在哪个季节约朋友出来玩？",
+                    "description": "社交习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得人生中最值得花钱的一样东西是什么？",
+                    "description": "消费观与人生价值"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么想要改变，但一直没能改变的习惯？",
+                    "description": "自我反思与意志力"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你是超级英雄，你的超能力和英雄名会是什么？",
+                    "description": "科幻想象与个性"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一句名人名言或格言是什么？",
+                    "description": "激励与智慧"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为太爱吃而闹出过什么笑话？",
+                    "description": "吃货糗事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最浪漫的事情是什么？",
+                    "description": "浪漫观与情感期待"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有写日记或博客的习惯？",
+                    "description": "记录生活的方式"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想学习的一门外语是什么？",
+                    "description": "语言学习兴趣"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己是活在当下的人，还是喜欢为未来做计划的人？",
+                    "description": "生活态度对比"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么关于旅行的“惨痛”经历？",
+                    "description": "旅行中的小插曲"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得在座谁最像一个“艺术家”？",
+                    "description": "群体艺术气息评价"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想戒掉的食物是什么？",
+                    "description": "戒口欲望"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果能对你的母校说一句话，你会说什么？",
+                    "description": "校园情怀"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为一本书/一部电影而改变了人生观？",
+                    "description": "文化影响"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最常做的一个梦是什么？",
+                    "description": "潜意识探索"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己最像哪种天气？",
+                    "description": "心情与性格比喻"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么独特的减压方式？",
+                    "description": "放松技巧"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得生活中最重要的是什么？（三个词）",
+                    "description": "核心价值观"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最希望拥有哪种独特的职业技能？",
+                    "description": "职业向往"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为害羞而错过什么机会？",
+                    "description": "害羞经历分享"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一件衣服是什么？",
+                    "description": "服装偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你能跟你的宠物进行一次对话，你会问它什么？",
+                    "description": "宠物互动幻想"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得在座谁的笑声最有感染力？",
+                    "description": "正面互评，活跃气氛"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最近一次说谎是什么时候？为了什么？",
+                    "description": "轻微坦诚（非重大谎言）"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最能代表你的一个动物是什么？",
+                    "description": "精神动物象征"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有参加过什么奇怪的社团或组织？",
+                    "description": "非主流爱好"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你能发明一种新的节日，你会叫它什么？",
+                    "description": "创造力与想象力"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢听别人对你的哪句评价？",
+                    "description": "渴望被认可的方面"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为玩游戏而做过什么疯狂的事情？",
+                    "description": "游戏玩家故事"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最舒服的穿着是什么？",
+                    "description": "舒适度偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么独特的爱好或技能？",
+                    "description": "独门绝技展示"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最浪漫的旅行目的地是哪里？",
+                    "description": "旅行憧憬"
+                },
+                {
+                    "type": "true words",
+                    "content": "你小时候最喜欢的玩具是什么？",
+                    "description": "童年物品记忆"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最能代表你的一个表情符号（Emoji）是什么？",
+                    "description": "现代社交符号"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为追星做过什么疯狂的事？",
+                    "description": "追星经历"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你能和过去的自己通话30秒，你会说什么？",
+                    "description": "给过去的建议"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢用什么样的方式庆祝生日？",
+                    "description": "生日偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最不擅长和哪种类型的人打交道？",
+                    "description": "人际交往边界"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最有意思的一部纪录片是什么？",
+                    "description": "知识摄取偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢在什么时间段工作/学习？",
+                    "description": "效率时间"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有试过给自己剪头发或理发？结果如何？",
+                    "description": "DIY失败/成功史"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得最能缓解焦虑的一件事是什么？",
+                    "description": "心理放松方法"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最想对在座的哪一位朋友说句鼓励的话？",
+                    "description": "正向激励互动"
+                },
+                {
+                    "type": "true words",
+                    "content": "如果你能和你的身体部位对话，你会对哪个部位说什么？",
+                    "description": "幽默的身体对话"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得未来十年，你最大的变化会是什么？",
+                    "description": "对未来的期待"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有什么坚持了很久的小习惯？",
+                    "description": "毅力与习惯"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一种运动是什么？",
+                    "description": "运动爱好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你有没有因为看风景而感动哭过？",
+                    "description": "自然情感体验"
+                },
+                {
+                    "type": "true words",
+                    "content": "你最喜欢的一个城市地标是什么？",
+                    "description": "地理偏好"
+                },
+                {
+                    "type": "true words",
+                    "content": "你觉得自己像哪种饮料？（如可乐、白开水、咖啡）",
+                    "description": "性格比喻"
+                },
+                // ... 请在此处粘贴其余的基础版真心话 ...
+            ],
+            dare: [
+                {
+                    "type": "adventure",
+                    "content": "做一个鬼脸，保持5秒让大家拍照。",
+                    "description": "打破偶像包袱"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一位大家熟知的明星说话。",
+                    "description": "才艺展示"
+                },
+                {
+                    "type": "adventure",
+                    "content": "快速滑动相册，让人喊停并展示那张照片。",
+                    "description": "随机刺激"
+                },
+                {
+                    "type": "adventure",
+                    "content": "深情朗读一段产品说明书。",
+                    "description": "反差搞笑"
+                },
+                {
+                    "type": "adventure",
+                    "content": "保持“职业假笑”看右边的人30秒。",
+                    "description": "眼神挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用方言或外语做自我介绍。",
+                    "description": "语言梗"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让左边的人给你设计一个发型保持到下一轮。",
+                    "description": "肢体互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "现场做10个深蹲。",
+                    "description": "体能展示"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把微信昵称改成“我是小可爱”保持10分钟。",
+                    "description": "社交恶作剧"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一种动物的叫声和动作。",
+                    "description": "回归童真"
+                },
+                {
+                    "type": "adventure",
+                    "content": "深情朗诵一首流行歌的歌词（不许唱）。",
+                    "description": "尴尬文学"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿你最近用过的一个表情包。",
+                    "description": "表情模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "发朋友圈：“我好想吃奥特曼的蛋炒饭”，不许解释。",
+                    "description": "无厘头动态"
+                },
+                {
+                    "type": "adventure",
+                    "content": "和右手边的人对视20秒，先笑的输。",
+                    "description": "经典对视"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用屁股写你的名字，让大家猜。",
+                    "description": "肢体搞笑"
+                },
+                {
+                    "type": "adventure",
+                    "content": "找一个最搞笑的短视频给大家看。",
+                    "description": "分享快乐"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给列表第5个同性朋友发“我想你了”。",
+                    "description": "同性恶搞"
+                },
+                {
+                    "type": "adventure",
+                    "content": "这轮说话每句末尾加一个“喵”。",
+                    "description": "口癖挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "站起来走一段猫步。",
+                    "description": "自信展示"
+                },
+                {
+                    "type": "adventure",
+                    "content": "展示你的手机壁纸。",
+                    "description": "轻度隐私"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着墙大喊三声“我很帅/美！”",
+                    "description": "释放压力"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿新闻联播播报刚才发生的小事。",
+                    "description": "口才考验"
+                },
+                {
+                    "type": "adventure",
+                    "content": "自拍一张丑照，大家满意为止。",
+                    "description": "自黑精神"
+                },
+                {
+                    "type": "adventure",
+                    "content": "清唱一首歌的高潮部分。",
+                    "description": "才艺/勇气"
+                },
+                {
+                    "type": "adventure",
+                    "content": "讲一个冷笑话，没人笑就再讲一个。",
+                    "description": "冷场救场"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿在座某人的一个习惯动作。",
+                    "description": "观察互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "这轮结束前手不能离开桌子。",
+                    "description": "肢体限制"
+                },
+                {
+                    "type": "adventure",
+                    "content": "向右手边的人夸张地借一样东西。",
+                    "description": "戏剧互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用非惯用手画一位朋友的肖像。",
+                    "description": "灵魂画手"
+                },
+                {
+                    "type": "adventure",
+                    "content": "大家指定一个动作，别人叫你名字就要做。",
+                    "description": "规则挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "闭眼摸一样东西猜是什么。",
+                    "description": "触觉游戏"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用Rap说出你的名字和职业。",
+                    "description": "押韵挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给朋友打电话问“哪里有卖猪饲料”挂断。",
+                    "description": "电话恶搞"
+                },
+                {
+                    "type": "adventure",
+                    "content": "展示购物软件最近一次搜索记录。",
+                    "description": "生活暴露"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做眼保健操第一节并喊节拍。",
+                    "description": "集体怀旧"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把身边一个物体当产品推销给大家。",
+                    "description": "即兴演讲"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让大家给你取个绰号，本局通用。",
+                    "description": "拉近关系"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿emoji里的“非礼勿视/听/言”。",
+                    "description": "表情模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "说“其实我是外星人”并编造任务。",
+                    "description": "讲故事"
+                },
+                {
+                    "type": "adventure",
+                    "content": "保持一个奇怪姿势直到下一轮。",
+                    "description": "定格挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用唱歌的方式向服务员要一杯水。",
+                    "description": "社恐挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "解开鞋带再单手系上。",
+                    "description": "技巧挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿电视剧中枪身亡。",
+                    "description": "演技大赏"
+                },
+                {
+                    "type": "adventure",
+                    "content": "看着某人眼睛说出三个优点。",
+                    "description": "真诚夸赞"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用鼻子碰一下墙壁。",
+                    "description": "简单动作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "有感情地背诵一首唐诗。",
+                    "description": "文化反差"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做奥特曼发射光线动作。",
+                    "description": "中二少年"
+                },
+                {
+                    "type": "adventure",
+                    "content": "撩起刘海露出额头坚持一轮。",
+                    "description": "形象改变"
+                },
+                {
+                    "type": "adventure",
+                    "content": "猜拳输了被弹脑瓜崩。",
+                    "description": "直接对抗"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装接重要电话演足30秒。",
+                    "description": "无实物表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的微信头像换成一张你是小孩时的照片（或者搞怪图）一天。",
+                    "description": "社交形象大冒险"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你家乡的方言朗读一段绕口令。",
+                    "description": "方言+难度挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿僵尸跳，绕着房间/桌子跳一圈。",
+                    "description": "肢体解放"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给你的前桌/右边的人捏肩按摩1分钟。",
+                    "description": "服务型惩罚，增加互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "打开前置摄像头，用舌头舔一下自己的鼻子（或者试图舔）。",
+                    "description": "搞怪面部动作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "无论别人问什么，你都只能回答“当然啦”。持续3个问题。",
+                    "description": "语言陷阱"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做一个平板支撑，坚持30秒（或者深蹲保持）。",
+                    "description": "体能小测试"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿大猩猩锤胸口，并大叫三声。",
+                    "description": "返祖现象"
+                },
+                {
+                    "type": "adventure",
+                    "content": "随机拨打通讯录里的一个号码，接通后说“这里是移动/联通客服”，然后挂断。",
+                    "description": "恶作剧电话（注意分寸）"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把双手举过头顶，像投降一样保持一轮。",
+                    "description": "动作限制"
+                },
+                {
+                    "type": "adventure",
+                    "content": "选一首儿歌，用美声唱法（或歌剧腔）唱出来。",
+                    "description": "唱腔反差"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给最近联系的一个人发语音：“快借我五块钱，我要买棒棒糖”。",
+                    "description": "卖萌借钱"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一种乐器的声音（如小号、二胡），让大家猜。",
+                    "description": "口技模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你的胳膊肘打字，在群里发一句话。",
+                    "description": "操作难度挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做一个“妩媚”的回眸一笑，展示给大家。",
+                    "description": "油腻或搞笑"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿古代人请安/行礼的动作。",
+                    "description": "穿越cosplay"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用书或者盘子顶在头上，走直线来回一趟不许掉。",
+                    "description": "平衡力挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "在朋友圈点赞第1、3、5条动态，并在第5条下评论“好棒”。",
+                    "description": "随机社交互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿推销员，向大家推销你的袜子（穿在脚上的）。",
+                    "description": "口才与厚脸皮"
+                },
+                {
+                    "type": "adventure",
+                    "content": "和你左手边的人十指紧扣10秒钟。",
+                    "description": "稍微亲密的接触"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿唐僧念紧箍咒的样子。",
+                    "description": "角色扮演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用很凶的语气说出：“小拳拳捶你胸口”。",
+                    "description": "语气反差"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的单只鞋脱下来，放在桌子上当电话，假装通话。",
+                    "description": "疯狂行为艺术"
+                },
+                {
+                    "type": "adventure",
+                    "content": "告诉大家你今天穿的内衣/内裤是什么颜色的（可以说谎，但要像真的）。",
+                    "description": "隐私边缘试探"
+                },
+                {
+                    "type": "adventure",
+                    "content": "像念咒语一样快速念出在座所有人的名字。",
+                    "description": "记忆力与口齿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做一个斗鸡眼，并尝试看清前面的东西。",
+                    "description": "面部扭曲"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你在嚼口香糖（其实没有），还要吹个泡泡。",
+                    "description": "无实物表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用慢动作回放的方式，做一个喝水的动作。",
+                    "description": "控制力挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让右手边的人在你的手臂上画一只乌龟。",
+                    "description": "涂鸦惩罚"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿喝醉酒的人说话和走路。",
+                    "description": "演技考验"
+                },
+                {
+                    "type": "adventure",
+                    "content": "大声喊出：“我是这条街最靓的仔/妞！”",
+                    "description": "自信喊话"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用屁股撞一下你左边人的屁股（轻轻地）。",
+                    "description": "肢体打招呼"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿京剧念白说：“今日天气不错”。",
+                    "description": "戏精上身"
+                },
+                {
+                    "type": "adventure",
+                    "content": "单脚站立，闭上眼睛，坚持30秒。",
+                    "description": "平衡挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "向大家展示你包里/口袋里最奇怪的一样东西。",
+                    "description": "翻包行动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用撒娇的语气请求大家给你鼓掌。",
+                    "description": "撒娇挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一种体育运动的动作（如打高尔夫、投篮）。",
+                    "description": "动作猜谜"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把卫生纸塞到鼻孔里，自拍一张。",
+                    "description": "形象毁灭"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着空气拥抱，假装那是你的梦中情人。",
+                    "description": "深情演绎"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿小学生举手回答问题：“老师，这道题我会！”",
+                    "description": "童真回归"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一种奇怪的口音（如机器人音调）说话一轮。",
+                    "description": "语音语调改变"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的一只袜子脱下来套在手上做手偶。",
+                    "description": "重口味互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一种乐器独奏的表情（比如很陶醉的拉小提琴）。",
+                    "description": "表情包素材"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装自己在走红毯，向两边的“粉丝”挥手致意。",
+                    "description": "明星体验"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你的下巴按住手机发送一条语音消息。",
+                    "description": "奇葩操作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "大家可以问你三个是非题，你只能用点头或摇头回答，不许说话。",
+                    "description": "禁言互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿你最讨厌的人翻白眼。",
+                    "description": "微表情展示"
+                },
+                {
+                    "type": "adventure",
+                    "content": "蹲在地上画圈圈，嘴里碎碎念。",
+                    "description": "自闭表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用气声（不出声）为大家唱一首歌。",
+                    "description": "唇语挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "站起来，向大家做一个标准的绅士/淑女鞠躬礼。",
+                    "description": "礼仪展示"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你认为最滑稽的姿势，绕着房间/桌子走一圈。",
+                    "description": "夸张肢体动作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给在座的每个人，起一个基于他们第一印象的绰号。",
+                    "description": "即兴幽默命名"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一只孔雀开屏，并发出叫声。",
+                    "description": "动物模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用双下巴自拍一张照片，并向大家展示。",
+                    "description": "面部挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的手机静音铃声调到最大，并播放一首DJ舞曲。",
+                    "description": "声音恶作剧"
+                },
+                {
+                    "type": "adventure",
+                    "content": "闭着眼睛，指着在座的一位朋友，然后描述他/她现在穿的衣服。",
+                    "description": "记忆力与观察力"
+                },
+                {
+                    "type": "adventure",
+                    "content": "尝试用舌头碰到自己的鼻子或下巴。",
+                    "description": "面部柔韧性"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一个你认为最不协调的舞蹈姿势，跳30秒。",
+                    "description": "解放身体"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给一位异性朋友发消息：“我好像恋爱了”，看对方回复。",
+                    "description": "情感试探（安全范围内）"
+                },
+                {
+                    "type": "adventure",
+                    "content": "在纸上画出对面人的卡通肖像，限时2分钟。",
+                    "description": "创意绘画挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "学唱一首戏曲（如京剧、黄梅戏）的一小段。",
+                    "description": "戏精上身"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装自己是一个正在向总统报告紧急情况的特工。",
+                    "description": "严肃角色扮演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一个夸张的肢体动作向大家道别，并持续到下一轮。",
+                    "description": "动作定格"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用左手拿筷子夹一个花生米（或小的零食）。",
+                    "description": "精细动作挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让坐在你身边的人给你讲一个冷笑话，你必须大笑。",
+                    "description": "反应与配合"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着窗外/空旷的地方大喊三声：“我是天才！”",
+                    "description": "释放与自信"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿你最喜欢的卡通人物的经典台词和动作。",
+                    "description": "卡通模仿秀"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一分钟的时间，向大家推销一个你身上的小物件（如发圈、钥匙）。",
+                    "description": "即兴推销"
+                },
+                {
+                    "type": "adventure",
+                    "content": "像机器人一样，用机械的声音和动作说一句话。",
+                    "description": "科幻角色扮演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "单腿站立，双手抱胸，坚持40秒。",
+                    "description": "平衡与耐力"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给你的手机里最后一位和你聊天的人发一个“哈哈哈哈哈哈”的语音。",
+                    "description": "随机社交干扰"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用倒着的方式说话，说出你的名字（如：名姓，倒说）。",
+                    "description": "语言逆序挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用夸张的表情和动作，来表达“震惊”、“开心”和“难过”三种情绪。",
+                    "description": "面部演技"
+                },
+                {
+                    "type": "adventure",
+                    "content": "在脸上贴三张纸条，然后尝试不用手抖掉。",
+                    "description": "面部运动挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用头去顶一本书，在原地转三圈不许掉。",
+                    "description": "平衡力与眩晕"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用手语（或自创手势）向大家表达“我爱你”。",
+                    "description": "创意表达"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你在走T台，突然被绊倒，然后若无其事地站起来继续走。",
+                    "description": "跌倒演技与应变"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿你最喜欢的老师/领导的经典口头禅。",
+                    "description": "模仿与吐槽"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给在座的每个人做一个“特殊”的击掌手势。",
+                    "description": "互动创造新梗"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你觉得最性感的动作，吃下一块零食。",
+                    "description": "妩媚挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "在地面上写下自己名字，但必须用脚趾夹笔。",
+                    "description": "肢体协调挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一个你认为最不可思议的姿势站立，坚持15秒。",
+                    "description": "瑜伽/怪异姿势"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对大家说一个你刚编的“秘密情报”，并要求大家保密。",
+                    "description": "即兴编故事"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿电影里的武打动作，设计一个3秒的打斗场面。",
+                    "description": "动作设计"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用唱民歌的方式唱一首流行歌曲。",
+                    "description": "唱腔反转"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你是侦探，向在座的一位朋友提问三个“犯罪嫌疑”问题。",
+                    "description": "角色扮演审问"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用身体拼出一个英文字母或汉字，让大家猜。",
+                    "description": "人体拼字"
+                },
+                {
+                    "type": "adventure",
+                    "content": "尝试用嘴巴含着吸管，在桌子上移动一个小物件。",
+                    "description": "口部挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用鼻音说话，向大家讲一个笑话。",
+                    "description": "声音控制"
+                },
+                {
+                    "type": "adventure",
+                    "content": "像在雪地里一样，夸张地搓手和哈气。",
+                    "description": "环境模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着镜子（或手机前置摄像头）练习微笑，直到大家都说满意。",
+                    "description": "微笑训练"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你认为最奇怪的方式走路一轮。",
+                    "description": "步态模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让在座的一位朋友给你画一个眉毛（用手或笔）。",
+                    "description": "面部涂鸦"
+                },
+                {
+                    "type": "adventure",
+                    "content": "从现在起，每次轮到你发言前，必须先做一个“耶”的手势。",
+                    "description": "肢体口癖"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用三句话总结你的一天。",
+                    "description": "即兴总结"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一个在海边抓螃蟹的人。",
+                    "description": "场景表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "尝试不用手，把一个瓶盖从地上捡起来。",
+                    "description": "身体协调"
+                },
+                {
+                    "type": "adventure",
+                    "content": "和旁边的人进行一次“无声”的对话（仅靠表情和手势）。",
+                    "description": "默剧挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一个非常夸张的姿势对大家说“早安”。",
+                    "description": "时间反差"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用肢体语言（不说话）表达“我需要帮助”，让大家猜是什么事。",
+                    "description": "无声表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你认为最滑稽的声音为大家唱一首生日歌。",
+                    "description": "声音扭曲"
+                },
+                {
+                    "type": "adventure",
+                    "content": "随机找一张纸，用牙齿撕出一个形状，让大家猜是什么。",
+                    "description": "口部精细操作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给每个人做一个“特有的”打招呼手势，并教会他们。",
+                    "description": "创造群体暗号"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你在主持一场大型晚会，用夸张的语调报幕。",
+                    "description": "主持角色扮演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你觉得最“可爱”的声音说一句话。",
+                    "description": "声线反差挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "和旁边的人互相扮演对方，互相模仿对方的说话方式和动作。",
+                    "description": "模仿挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做10个高抬腿，并大喊出：“我爱运动！”",
+                    "description": "活力运动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "在纸上写下5个你认识的人的名字，然后随机撕掉3个，展示剩下的2个。",
+                    "description": "随机舍弃挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的手机锁屏壁纸给大家看10秒。",
+                    "description": "锁屏隐私"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用倒着走的方式，绕着桌子走一圈。",
+                    "description": "反向运动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一只小猫洗脸（用手）。",
+                    "description": "动物行为模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给通讯录里第一位异性朋友发消息：“给我讲个鬼故事。”",
+                    "description": "深夜话题恶搞"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用夸张的表情和动作，演示你看到蟑螂/老鼠的瞬间。",
+                    "description": "惊恐演技"
+                },
+                {
+                    "type": "adventure",
+                    "content": "像在舞台上一样，向大家做一个标准的谢幕动作。",
+                    "description": "表演结束"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你觉得最奇怪的方式向大家道晚安。",
+                    "description": "无厘头礼仪"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做一个双手抱胸，单脚站立的姿势，坚持一轮。",
+                    "description": "难度平衡挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一只眼睛闭着，尝试用笔写出自己的名字。",
+                    "description": "视觉/协调挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "为大家展示一个你认为最酷的“慢动作”打斗场景。",
+                    "description": "动作设计与表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的头发弄乱（如果有），保持一轮。",
+                    "description": "破坏形象"
+                },
+                {
+                    "type": "adventure",
+                    "content": "像在走迷宫一样，夸张地在原地转圈。",
+                    "description": "空间感表演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用三个不同的语气（如愤怒、开心、悲伤）说同一句话。",
+                    "description": "语气控制"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你在推销一个永远用不完的牙刷。",
+                    "description": "即兴推销"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着在座的一位朋友做一个“飞吻”的动作。",
+                    "description": "友好亲昵动作"
+                },
+                {
+                    "type": "adventure",
+                    "content": "让大家看一眼你最近一次的通话记录。",
+                    "description": "通话隐私（轻度）"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一个你认为最“老土”的姿势拍照。",
+                    "description": "复古/土味挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿电视剧里的大侠，说一句豪言壮语。",
+                    "description": "武侠角色扮演"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用鼻子写一个数字，让大家猜。",
+                    "description": "面部书写"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给大家看你手上或手臂上的一处疤痕（或胎记），并讲一个相关的小故事。",
+                    "description": "身体故事分享"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用非常夸张的语气，阅读一段天气预报。",
+                    "description": "播音腔反差"
+                },
+                {
+                    "type": "adventure",
+                    "content": "做一个假装很严肃的演讲，但内容必须关于一只袜子。",
+                    "description": "无厘头演讲"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用屁股撞一下你右边人的屁股，然后一起说“耶”。",
+                    "description": "友好肢体接触"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿你最喜欢的一位演员的经典表情。",
+                    "description": "演技模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "尝试在不发出任何声音的情况下，打开一个零食包装。",
+                    "description": "静音挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用小跳步的方式在原地转10圈。",
+                    "description": "眩晕挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "把你的帽子/眼镜戴反（如果有），保持一轮。",
+                    "description": "形象改造"
+                },
+                {
+                    "type": "adventure",
+                    "content": "假装你在一个充满果冻的房间里行走。",
+                    "description": "环境模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用手捂住眼睛，尝试分辨在座的某一位朋友的声音。",
+                    "description": "听力与熟悉度"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着在座的人大声喊一句：“我投降了，我太可爱了！”",
+                    "description": "自恋宣言"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一个你觉得最搞笑的卡通人物走路。",
+                    "description": "步态模仿"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用你认为最奇怪的方式拿笔写字，写出你的昵称。",
+                    "description": "奇葩书写"
+                },
+                {
+                    "type": "adventure",
+                    "content": "给在座的每个人一个“特别的”拥抱（如熊抱、单手抱）。",
+                    "description": "增加亲密感"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用唱歌的方式问旁边的人一个问题。",
+                    "description": "音乐互动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一个失恋的人，在雨中淋雨的动作。",
+                    "description": "悲情演技"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用非常夸张的语气，对空气说一段“绕口令”。",
+                    "description": "语言清晰度"
+                },
+                {
+                    "type": "adventure",
+                    "content": "闭着眼睛，让别人把零食放在你嘴边，猜是什么。",
+                    "description": "味觉挑战"
+                },
+                {
+                    "type": "adventure",
+                    "content": "对着在座的所有人，做一个最标准的军礼。",
+                    "description": "致敬/礼仪"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用慢跑的方式绕着桌子跑一圈。",
+                    "description": "轻微运动"
+                },
+                {
+                    "type": "adventure",
+                    "content": "模仿一个喝咖啡喝醉了的人。",
+                    "description": "亢奋演技"
+                },
+                {
+                    "type": "adventure",
+                    "content": "用一只手支撑下巴，像沉思者一样，保持一轮。",
+                    "description": "雕塑模仿"
+                },
+                // ... 请在此处粘贴其余的基础版大冒险 ...
+            ]
+        },
+        // **深入版数据（120 T + 30 D）**
+        deep: {
+            truth: [
+
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最大的“情绪按钮”是什么？什么样的话或行为会让你立刻生气或失落？",
+                    "description": "了解情绪触发机制"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最大的不安全感（Insecurity）来源于哪里？",
+                    "description": "核心焦虑和自我怀疑"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "有没有哪段关系（友谊、亲情或爱情）的结束，给你带来了最深刻的成长？",
+                    "description": "情感伤痛与教训"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "在你感到非常脆弱时，通常会向谁寻求安慰？如果没人，你会如何自愈？",
+                    "description": "处理脆弱的方式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有偷偷羡慕过在座某人的一个特质？是什么？",
+                    "description": "承认嫉妒或欣赏"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最害怕被别人贴上什么样的标签？",
+                    "description": "社会评价的恐惧"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得自己在什么时候最能感受到“孤独”？",
+                    "description": "对孤独感的理解"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有因为误会，和重要的人冷战或疏远过？最终如何解决？",
+                    "description": "人际冲突的处理"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最擅长如何处理别人的负面情绪？",
+                    "description": "情感支持能力"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "如果能对逝去的亲人或朋友说一句话，你会说什么？",
+                    "description": "哀悼与未竟之言"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得现在的生活，是你小时候想象中的样子吗？差距在哪里？",
+                    "description": "梦想与现实的落差"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最大的动力来源于什么（爱、金钱、成就、恐惧）？",
+                    "description": "核心驱动力"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有假装喜欢某样东西或某个人，只是为了融入群体？",
+                    "description": "社交伪装的经历"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你做过最让你感到骄傲的一件“小事”是什么？",
+                    "description": "非主流的自我肯定"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你对自己的哪个缺点，感到既讨厌又无法割舍？",
+                    "description": "承认自我矛盾"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得什么时候，才会真正感受到被爱或被理解？",
+                    "description": "对爱与理解的定义"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有过“差点就成功了”但最终错过的机会？你对此的感受是什么？",
+                    "description": "遗憾与失落"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得在座谁最能理解你的幽默感？",
+                    "description": "群体幽默共鸣"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有因为过度解读别人的话，而让自己不开心？",
+                    "description": "过度敏感的时刻"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最容易在什么时候感到内疚（Guilty）？",
+                    "description": "道德约束与内疚感"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有什么让你瞬间“充满电”的情绪或场景？",
+                    "description": "积极情绪的来源"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得自己在压力下，会变成一个什么样的人？",
+                    "description": "压力下的行为模式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最想对十年前的自己说声“对不起”的是什么？",
+                    "description": "对过去的自责"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你最常用哪种方式来隐藏或伪装自己的真实情绪？",
+                    "description": "情感的防御机制"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有在不恰当的场合下哭泣或大笑过？",
+                    "description": "失控的瞬间"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "如果能消除自己的一种负面情绪，你会选择消除“焦虑”、“愤怒”还是“悲伤”？",
+                    "description": "情绪管理倾向"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你有没有因为别人的善意，而感动到落泪？",
+                    "description": "感动时刻的分享"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你觉得爱一个人和被一个人爱，哪个更重要？",
+                    "description": "对情感付出的侧重"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "当你心情低落时，你希望朋友们如何对待你？",
+                    "description": "寻求支持的方式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "个人情感",
+                    "content": "你认为“安全感”是自己给的，还是别人给的？",
+                    "description": "对安全感的来源判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你最想重温的人生阶段是哪一段？为什么？",
+                    "description": "最美好的记忆时光"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有为了某个人或某件事，做出过重大牺牲？",
+                    "description": "付出与奉献的经历"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你经历过最接近“人生低谷”的时刻是什么？你是如何走出来的？",
+                    "description": "分享低潮期的经历与韧性"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你做过最让你感到羞愧或后悔的一件“错事”是什么？",
+                    "description": "承认过去的错误"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "有没有哪位老师、长辈或前辈，对你的人生道路产生了决定性的影响？",
+                    "description": "导师与启蒙者"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有在考试或工作面试中“蒙混过关”的经历？",
+                    "description": "小小的欺骗经历"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有搬过家或换过城市？最不适应的是什么？",
+                    "description": "适应环境的能力"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你经历过最“浪费时间”的一件事是什么？",
+                    "description": "时间价值的判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为太较真或固执，而错过一次和解或机会？",
+                    "description": "固执带来的后果"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你最深刻的一次文化冲击或旅行经历是什么？",
+                    "description": "拓宽视野的经历"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有和现在的在座某人，有过一次“小争执”或意见不合？",
+                    "description": "群体内的摩擦与和解"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你最自豪的一次“从零开始”的经历是什么？",
+                    "description": "奋斗与创业精神"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有当过别人的“情感树洞”或秘密保管者？",
+                    "description": "作为倾听者的角色"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你做过最“任性”的一件和钱有关的事情是什么？",
+                    "description": "冲动消费或金钱观"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有被别人“放鸽子”或背叛过？这件事教会了你什么？",
+                    "description": "信任的考验"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为太爱面子，而做过超出能力范围的事？",
+                    "description": "虚荣心与面子工程"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你收到过最能让你感到鼓舞或影响你最大的“建议”是什么？",
+                    "description": "生命中的重要箴言"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为“一念之差”而改变了人生轨迹？",
+                    "description": "命运的转折点"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你做过最让你感到丢脸但又不得不承认是事实的一件事是什么？",
+                    "description": "双重情感的糗事"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你的第一次失败是什么？它教会了你什么？",
+                    "description": "失败与学习"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "有没有哪个习惯或爱好，你坚持了十年以上？",
+                    "description": "长久的坚持与毅力"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为工作或学业压力太大，而短暂“逃离”过？",
+                    "description": "逃避压力的方式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你最遗憾没有做的一项大胆尝试是什么？",
+                    "description": "错过的冒险机会"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有偷偷羡慕过别人的家庭氛围或成长环境？",
+                    "description": "家庭背景的思考"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你觉得自己对“承诺”和“责任”的理解，是何时开始成熟的？",
+                    "description": "责任感的觉醒"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有在公共场合（如飞机上、餐厅里）主动帮助过陌生人？",
+                    "description": "展现善意与助人行为"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为一次“冲动”的决定，带来了意想不到的好结果？",
+                    "description": "冲动与好运"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "在你的人生中，有没有遇到一个“非你不可”的贵人？",
+                    "description": "生命中的重要帮助者"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你有没有因为某件小事，对一个人产生彻底改观？",
+                    "description": "关系中的转折点"
+                },
+                {
+                    "type": "true words",
+                    "theme": "过往经历",
+                    "content": "你最想对过去的自己说，‘你做得很好’的是哪一件事？",
+                    "description": "自我肯定与鼓励"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有一个只有独处时才会做的，但非常享受的“私密”放松仪式？",
+                    "description": "个人独享的放松方式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最大的“生活怪癖”是什么？（例如，食物必须按特定顺序吃）",
+                    "description": "生活中的奇怪仪式感"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最喜欢用什么方式来奖励自己？",
+                    "description": "自我激励的模式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你在面对巨大的焦虑时，下意识会做出的行为或动作是什么？",
+                    "description": "处理焦虑的反射动作"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最大的“红旗”（Red Flag）是哪个？（自己身上的，不是别人的）",
+                    "description": "个人的缺点或危险信号"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最无法接受别人触碰你身体的哪个部位？",
+                    "description": "身体边界的敏感点"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你的手机里有什么文件或照片，是绝对不会给任何人看的？",
+                    "description": "数字隐私的底线"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你睡觉时习惯穿什么？（如全裸、睡衣、T恤）",
+                    "description": "睡眠时的穿着习惯"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你早上洗澡还是晚上洗澡？洗澡通常需要多长时间？",
+                    "description": "个人卫生习惯与效率"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有一个只对一个人（或少数人）分享的“小秘密”或“内幕消息”？",
+                    "description": "私人信息的分享边界"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有给自己设计过一个“私人暗号”或“座右铭”？",
+                    "description": "私密化的口号或符号"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你觉得最能反映你真实性格的社交平台是哪个？（微信、微博、抖音等）",
+                    "description": "社交面具的差异"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最喜欢躺在床上做什么？",
+                    "description": "床上放松活动"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你在与人争吵时，习惯用什么方式来占据上风？",
+                    "description": "冲突处理模式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最近一次认真地和自己进行了一次“对话”是什么时候？",
+                    "description": "自我反思的频率"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有一个秘密的“储钱罐”或私房钱？在哪里？",
+                    "description": "金钱的私密处理"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你觉得自己是更容易“记仇”还是更容易“原谅”？",
+                    "description": "关系中的长期态度"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你在关系中最看重的是“忠诚”还是“理解”？",
+                    "description": "关系中的核心需求"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "当你感到沮丧时，你最常听的一首歌是什么？",
+                    "description": "情绪与音乐的关联"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有定期整理手机相册或清理联系人的习惯？",
+                    "description": "数字生活的管理方式"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你的房间或工作台有多乱？（用程度词形容）",
+                    "description": "私人空间的环境管理"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你在约会前，会花多长时间来准备？",
+                    "description": "社交前的仪式感"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你觉得你对手机/网络的使用频率是否属于“沉迷”？",
+                    "description": "自我判断网络依赖"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最喜欢闻的气味是什么？（香水、食物、自然等）",
+                    "description": "个人的嗅觉偏好"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有一个只给自己起的“昵称”或“代号”？",
+                    "description": "私密化的自我称呼"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你最喜欢用什么姿势坐在沙发或椅子上？",
+                    "description": "放松时的肢体习惯"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你会定期给自己的身心“排毒”吗？用什么方式？",
+                    "description": "自我净化与疗愈"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你觉得自己在独处时，会比在公共场合表现得更开心还是更放松？",
+                    "description": "独处与社交的舒适度对比"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你的密码习惯是什么？（例如，是否所有密码都一样）",
+                    "description": "数字安全习惯（无需透露密码）"
+                },
+                {
+                    "type": "true words",
+                    "theme": "亲密习惯",
+                    "content": "你有没有为自己的未来写过“个人宣言”或“人生目标清单”？",
+                    "description": "私人化的目标管理"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为，是“过程”的快乐更重要，还是“结果”的成功更重要？",
+                    "description": "过程与结果的价值取向"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "在友谊中，你认为最大的禁忌（或不可原谅的错误）是什么？",
+                    "description": "友谊中的道德底线"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "如果必须在“高薪但不喜欢的工作”和“低薪但热爱的工作”中选一个，你会选哪个？",
+                    "description": "金钱与热爱的权衡"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为“诚实”和“善良”哪个对人际关系更重要？",
+                    "description": "道德品质的优先级"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "如果你的朋友做了一件你认为错误的事，你会选择“直言不讳”还是“保持沉默”？",
+                    "description": "面对冲突的道德选择"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为人能否通过努力改变命运？还是大部分由天赋决定？",
+                    "description": "对宿命论和奋斗的看法"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得什么时候“撒谎”是情有可原的？",
+                    "description": "对善意谎言的边界判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你更倾向于把钱花在“体验”（如旅行、美食）上，还是花在“物品”（如名牌、电子产品）上？",
+                    "description": "消费倾向与物质观"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你对“老有所依”的看法是什么？是靠自己、孩子还是社会？",
+                    "description": "对老年生活和家庭责任的看法"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为最好的“报复”方式是什么？",
+                    "description": "对冲突和正义的理解"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得“知识”和“智慧”有什么区别？哪个更难得？",
+                    "description": "对学习和思考的定义"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你有没有在不应该笑的场合（如葬礼、严肃会议）感到想笑？",
+                    "description": "对不当情绪的道德判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为“浪费时间”和“浪费金钱”哪个更让你无法忍受？",
+                    "description": "对时间和金钱的价值判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "如果能拥有“完美的外表”或“完美的头脑”，你会选哪个？",
+                    "description": "外在美与内在美的选择"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为“运气”在你的人生成功中，占了多大比例？",
+                    "description": "对成功要素的判断"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得在什么时候，应该为自己的利益牺牲他人的利益？",
+                    "description": "自私与利他主义的边界"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为最值得尊敬的一种职业是什么？",
+                    "description": "社会贡献的价值排序"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得什么时候，人才算真正“成熟”了？",
+                    "description": "对成熟的定义"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "如果发现你的伴侣或朋友有秘密账户，你会怎么做？",
+                    "description": "对信任和隐瞒的反应"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你最喜欢用什么方式来帮助别人？（出钱、出力、出主意）",
+                    "description": "助人模式与资源分配"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为一个人最大的“道德缺陷”是什么？",
+                    "description": "对人性弱点的批判"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "如果发现一家你常去的店在偷偷做坏事，你会举报吗？",
+                    "description": "对正义和行动的选择"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你最反感哪种类型的社会不公平现象？",
+                    "description": "对社会问题的关注点"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为“爱”是主观感受，还是可以被科学解释的？",
+                    "description": "对爱的本质理解"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你会为了“更大的利益”而牺牲自己的部分自由吗？",
+                    "description": "集体与个体的权衡"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你认为最理想的“退休生活”是什么样的？",
+                    "description": "对幸福晚年的想象"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得人一生中应该至少拥有多少财产，才算“财富自由”？",
+                    "description": "对金钱和自由的定义"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你有没有因为“面子”而做出过违背自己价值观的决定？",
+                    "description": "个人价值观与社会压力的冲突"
+                },
+                {
+                    "type": "true words",
+                    "theme": "价值观判断",
+                    "content": "你觉得对朋友最大的尊重是什么？",
+                    "description": "对友谊中尊重的定义"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你觉得自己在恋爱关系中最大的“盲区”或“缺点”是什么？",
+                    "description": "探讨在亲密关系中的自我认知和弱点。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你在恋爱中最害怕的事情是什么？（如背叛、被抛弃、失去自我）",
+                    "description": "核心的亲密关系恐惧。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你曾对前任说过，但并非真心实意的一句话是什么？",
+                    "description": "关系中的言不由衷或谎言。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你最“痛苦”的一次分手经历教会了你关于爱情或人生的什么？",
+                    "description": "从伤痛中获得的成长经验。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你认为在一段亲密关系中，最大的信任危机是什么？",
+                    "description": "探讨关系中的信任底线。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有因为不够勇敢或过于犹豫，而错过一段本可以开始的恋情？",
+                    "description": "情感遗憾与错失。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "如果能对你的某位前任说一句不负责任的话，你会说什么？",
+                    "description": "宣泄对过往的真实情绪。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你的恋爱“保质期”是多久？（即激情期、平稳期、倦怠期的时长）",
+                    "description": "对自身关系周期的总结。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "在你所有的恋爱关系中，你扮演的角色（如照顾者、被照顾者、依赖方）通常是什么？",
+                    "description": "关系中的角色定位。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有因为一段感情，而改变了自己的三观（世界观、价值观、人生观）？",
+                    "description": "情感对核心观念的影响。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你的一个前任曾拥有哪种品质，是你发誓以后绝不再容忍的？",
+                    "description": "关系中的最大红线。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有在感情中，主动或被动地扮演过“备胎”的角色？",
+                    "description": "关系中的不平等地位。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你对前任的现任，抱有一种什么样的态度或想法？",
+                    "description": "处理过往情感和对比。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你觉得最理想的“处理冲突”方式是什么？但在实际中你又是怎么做的？",
+                    "description": "冲突处理的理论与实践。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有过“异地恋”的经历？对你的感情观造成了什么影响？",
+                    "description": "探讨距离对情感的影响。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你认为在什么情况下，爱情可以转化为亲情？",
+                    "description": "对情感阶段性变化的看法。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你最遗憾没有和前任一起完成的一件事是什么？",
+                    "description": "未实现的共同愿景。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你在感情中，是属于“付出型人格”还是“索取型人格”？",
+                    "description": "情感供给模式的自我判断。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有和前任保持“朋友关系”？你是出于什么目的？",
+                    "description": "分手后关系的处理。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你认为最“浪费时间”的一段感情是哪一段？为什么？",
+                    "description": "对无价值关系的评估。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有过“被小三”或“卷入三角恋”的经历？",
+                    "description": "复杂的感情纠葛（需谨慎使用）。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你觉得最能反映你“爱意”的表达方式是什么？",
+                    "description": "个人的爱之语（Love Language）。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有因为工作/学业/家庭的压力，而选择结束一段感情？",
+                    "description": "现实压力对情感的干预。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你认为自己最糟糕的“分手方式”是什么？",
+                    "description": "回顾自己的不成熟处理。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你对“开放式关系”或“丁克家庭”这类观念的接受程度如何？",
+                    "description": "对非传统亲密关系的看法。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你从前任身上学到的，对你现任（或未来伴侣）最有帮助的一课是什么？",
+                    "description": "前车之鉴的正面意义。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有因为太爱一个人，而失去自我或牺牲个人原则？",
+                    "description": "爱情中的自我边界。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你认为“合适”和“心动”哪个对一段长期关系更重要？",
+                    "description": "理性与感性的权衡。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你有没有在醉酒状态下，向前任或暗恋对象表达过感情？结果如何？",
+                    "description": "酒精催化的情感表达。"
+                },
+                {
+                    "type": "true words",
+                    "theme": "深入情感与恋爱经历",
+                    "content": "你觉得自己在感情中最“幼稚”的行为是什么？",
+                    "description": "承认感情中的不成熟表现。"
+                },
+
+                // ... 请在此处粘贴其余的深入版真心话 ...
+            ],
+            dare: [
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "与对面的朋友对视 30 秒，期间不许笑、不许说话，结束后真诚地评价一下对方的眼神。",
+                    "description": "亲密接触与情感解读"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "站起来，发表一段 30 秒的即兴演讲，主题是：'我从一个最大的错误中学到了什么'。",
+                    "description": "公开承认错误与反思"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "给在座的某一个人写一张“感谢卡”，写下你最欣赏 TA 的一个内在品质，并大声念出来。",
+                    "description": "真诚的赞美与付出"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用肢体语言和表情，模仿你感受到“巨大压力”时的状态。",
+                    "description": "表演内在的焦虑情绪"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "公开展示你的手机相册中的 **第 3 张** 照片，并解释它对你的特殊意义。",
+                    "description": "分享随机的私人记忆"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "模仿你最亲近的人（父母/伴侣/挚友）在生气时会说的一句话和动作。",
+                    "description": "模仿亲密关系中的行为"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "选择一个在座的朋友，对他/她进行一次 1 分钟的“私人采访”，问 3 个深入的真心话问题。",
+                    "description": "深度互动与提问"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用一种夸张的、悲伤的语气，为大家朗读一段你最近的聊天记录。",
+                    "description": "情绪反转的公开展示"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用 1 分钟时间，向大家推销一个你认为对人生最有价值的“理念”（如宽容、时间、勇气）。",
+                    "description": "公开分享价值观"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "打电话给你的一位亲人，说一句你平时很少说但很真诚的感谢或爱的话语。",
+                    "description": "情感表达的挑战"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "从现在开始，接下来的 3 个回合中，你所有的回答都必须以一个“真诚的叹息”开始。",
+                    "description": "语言行为的限制"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "闭上眼睛，让大家任意触摸你身体的一块非敏感区域，并说出感受。",
+                    "description": "身体感官的信任挑战"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "展示你钱包或口袋里最少的一张纸币，并解释你为什么保留它（如果是零钱）。",
+                    "description": "金钱观的侧面展示"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "假装你是心理医生，给在座的一位朋友进行一次“职业规划”咨询。",
+                    "description": "角色扮演与深入分析"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用一个你认为最能代表你个性的肢体动作，在原地保持 20 秒。",
+                    "description": "用身体表达自我"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用你认为最动听的方式，请求大家为你鼓一次掌。",
+                    "description": "真诚的请求与自我表达"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "向大家展示一个你认为最能代表“脆弱”的表情。",
+                    "description": "情感的夸张表达"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "模仿一个你心目中“成功人士”的走路姿势和说话方式。",
+                    "description": "对成功的定义模仿"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "写下你最近一次让你感到遗憾的小事，并撕掉，寓意放下它。",
+                    "description": "仪式感的释放"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "给一位在座的朋友发一条消息，内容是：“你对我很重要”。",
+                    "description": "即时性的情感传达"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用严肃的语气，向大家宣布一个你计划中的“重大改变”（如换工作、搬家、学新技能）。",
+                    "description": "公开立下目标"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用 1 分钟时间，以“我的英雄主义”为主题，讲述一个关于你自己的故事。",
+                    "description": "讲述自我肯定的经历"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "展示你的手机待机壁纸，并说明它对你的意义。",
+                    "description": "分享每日可见的偏好"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "向空气（或房间的角落）说一句你平时不敢对任何人说的话。",
+                    "description": "释放内心深处的想法"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "尝试不用语言，只用眼神向某位朋友表达“我需要你”。",
+                    "description": "非语言的情感交流"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用一种你从未尝试过的“发声方式”（如低吼、耳语），向大家介绍你自己。",
+                    "description": "打破常规的发声习惯"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "描述一下你最理想的“自我实现”场景，并用一个动作来定格它。",
+                    "description": "梦想与肢体的结合"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "用你的非惯用手，写下你最珍惜的一件物品的名字。",
+                    "description": "挑战精细动作与珍视物"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "向大家展示一个你最近学会或正在练习的“小技巧”（如魔术、手势、口技）。",
+                    "description": "分享成长与学习"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "深度挑战",
+                    "content": "你必须像一个“哲学家”一样，用一句富有深意的话来为今晚的聚会做总结。",
+                    "description": "即兴哲理总结"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你右边的朋友进行一次 '手背对碰'，保持 10 秒，期间你们必须讨论一个共同喜欢的旅行目的地。",
+                    "description": "简短的手部接触与兴趣分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "给左边的朋友提供 20 秒的 '友情按摩'（仅限肩膀或上臂），按摩时你必须大声告诉 TA 你认为 TA 最可爱的一个特点。",
+                    "description": "身体接触与正面反馈"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与对面的朋友，用彼此的食指在桌面上空画一个只有你们两个才知道的 '专属符号'。",
+                    "description": "协作的肢体密码创造"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "闭上眼睛，让右边的朋友引导你的手触摸桌上的 3 样餐具或物品，猜它们是什么。",
+                    "description": "蒙眼感官与引导信任"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "伸出你的手，让在座每个人用指尖 '轻点' 你的手心 1 秒，然后你猜出是谁触碰了你。",
+                    "description": "指尖触碰的感知挑战"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请左边的朋友轻轻地帮你擦拭嘴角的食物或残渣，并说一句你最近做过最 '糗' 的事情。",
+                    "description": "细致的肢体服务与糗事分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你对面的朋友进行 '同步镜像' 挑战：手掌心相对但不接触，同时做 5 个不同的动作，模仿对方必须完美。",
+                    "description": "高同步率的模仿挑战"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的食指和中指，在右边朋友的背上画出一个 '秘密图形'，让 TA 猜是什么。",
+                    "description": "背部的轻微触碰与猜谜"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "轻轻地握住坐在你左右两边朋友的手，大声说出你对他们 '第一印象' 中最喜欢的一个特点。",
+                    "description": "物理连接与正面评价"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与对面的朋友用 '鼻子尖对鼻子尖' 保持 5 秒，然后用一个夸张的表情表示 '惊讶'。",
+                    "description": "极近距离的幽默表情"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的非惯用手，帮坐在你对面的朋友整理一下 Ta 的衣领或外套。",
+                    "description": "非惯用手的细致服务"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请坐在你旁边的人用手掌托住你的下巴 10 秒，同时你必须看着 TA 的眼睛，说出你最喜欢的颜色和原因。",
+                    "description": "脸部的轻微支撑与分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你桌上的餐巾纸，轻轻地为你左边的朋友擦拭手机屏幕，并说一句你对 TA 的 '私人观察'。",
+                    "description": "服务与观察的结合"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "伸出你的胳膊肘，与你左右两边的朋友进行 '肘部碰碰'，并对他们说一句 '我很高兴认识你'。",
+                    "description": "安全的侧面肢体接触"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用 10 秒钟，展示你对在座某位朋友的 '支持'，只允许使用你的手臂（如：轻轻拍打 TA 的手臂）。",
+                    "description": "用接触表达支持"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你左边的朋友，用彼此的手指（食指或拇指）进行一场 15 秒的 '指尖摔跤'。",
+                    "description": "桌面小游戏与竞争"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请一位朋友帮你用手机拍一张 '最能体现你自信' 的特写照片，然后分享给大家看。",
+                    "description": "协作的自我肯定记录"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的食指，在桌上写下你对在座某位朋友的 '一个秘密期待'，让 TA 猜你写了什么。",
+                    "description": "桌面的信息分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "让坐在你身边的人触摸你的手腕 5 秒，然后你坦白一个你最近感到 '心跳加速' 的时刻。",
+                    "description": "脉搏接触与情感分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与对面的朋友，用彼此的手指在空中画一个 '复杂的几何图形'，必须同步完成。",
+                    "description": "协作的肢体图形挑战"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "将你手中的一件个人物品（如钥匙、手链）交给你认为 '最安静' 的朋友，请 TA 替你保管直到游戏结束。",
+                    "description": "物品信任的转移"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请左边的朋友帮你用手机拍一张 '你正在认真思考' 的照片，然后将这张照片发送到群聊。",
+                    "description": "共享工作中的状态"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的手掌包住你右边朋友的手掌，用 30 秒的时间，共同讲述一个你们都听说过的 '搞笑谣言'。",
+                    "description": "接触与共同叙事"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "像在看手相一样，让一位朋友帮你 '专业地' 为你解读你最近的 '财富运势'。",
+                    "description": "基于接触的幽默解读"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的胳膊肘，轻轻地碰触你左右两边朋友的胳膊肘，并对他们说一句 '我感觉我们很像'。",
+                    "description": "肘部接触与认同感"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你对面的朋友相互拥抱，但只能用一只手，保持 5 秒，并完成一次 '自拍'。",
+                    "description": "单手拥抱的挑战与记录"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请一位朋友帮你将写有你 '一个小秘密' 的纸条，用胶带轻轻贴在你的上臂 5 分钟。",
+                    "description": "公开秘密与暂时性标记"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "让在场每一个人，用一根手指轻轻点一下你的鼻子，同时对你说一句 '加油的话'。",
+                    "description": "集体的轻触与鼓励"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与左边的朋友进行 '背部靠背'，在不碰到桌子的情况下，同时向右转 90 度，然后恢复。",
+                    "description": "坐姿下的身体平衡"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请右边的朋友帮你 '偷偷地' 拍一张你在认真听大家说话的照片，然后让你猜猜 TA 是什么时候拍的。",
+                    "description": "观察与记录"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的食指和中指， '夹' 住你左边朋友的一根手指，用 30 秒的时间，向大家推销 '手指友谊' 的好处。",
+                    "description": "手指接触与即兴推销"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与对面的朋友用 '手腕对碰' 的方式，进行一场 15 秒的 '无声对决'，期间必须保持严肃。",
+                    "description": "手腕接触与专注"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请在座的某个人帮你 '整理一下发型'，并在整理时对你说一句 '我很高兴我们能聚在一起'。",
+                    "description": "头部的轻微整理与感谢"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的手臂轻轻地碰触你左边朋友的肩膀，并说出你认为 TA 看起来 '最擅长' 的一件事情。",
+                    "description": "肢体接触与猜测能力"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "所有人将右手放在桌上，闭上眼睛。主持人说一个数字，所有人都同时尝试用手指表示这个数字。",
+                    "description": "集体的盲眼同步"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与对面的朋友，用彼此的手掌心 '轻轻拍打' 对方的手掌 5 次，每次拍打时说出一个 '关于自己' 的事实。",
+                    "description": "手掌接触与事实分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请一位朋友帮你用手机拍一张 '你正在偷偷观察某人' 的照片，然后将这张照片私发给被观察的人。",
+                    "description": "观察与私下分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你右边朋友的手指，作为你的 '道具'，用 30 秒为大家表演一段 '手指木偶戏'。",
+                    "description": "手指的协作表演"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与左边的朋友，用彼此的鼻子尖画出一个 '爱心'，期间不能发出任何声音。",
+                    "description": "近距离的无声协作"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的双手，轻轻扶住你对面的朋友的肘部，问 TA '你今晚过得开心吗？'，并要求 TA 诚实回答。",
+                    "description": "肢体支持与真诚提问"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "让在座的每一个人轮流摸一下你身上的 '幸运符'（或你今天最喜欢的饰品），并说一句 '祝福语'。",
+                    "description": "分享个人物品与接收祝福"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你右边的朋友，用各自的食指和中指，在桌上 '合作写下' 你们共同的一个 '近期目标'。",
+                    "description": "共同的目标设定"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请左边的朋友帮你轻轻地 '揉' 你的手背 10 秒，同时你分享你最近遇到的一个 '小烦恼'。",
+                    "description": "手部接触与分享烦恼"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用一只手指，在右边朋友的手掌上 '画' 一个你认为最能代表 TA 的动物。",
+                    "description": "手掌上的肢体猜谜"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "让坐在你身边的人触摸你的耳朵 5 秒，然后你坦白一个你最近听到的 '小秘密'（不能是私密的）。",
+                    "description": "耳朵接触与信息分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你对面的朋友进行一次 '沉默的高五'：双手抬起，互相击掌，但不能发出声音。",
+                    "description": "无声的协作与庆祝"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请一位朋友帮你用手机拍一张 '你正在假装打盹' 的照片，然后将这张照片私发给你最亲近的朋友。",
+                    "description": "私人分享与幽默"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你桌上的一个小物品（如盐瓶、牙签盒），轻轻地 '触碰' 你左右两边朋友的指尖，然后说出你对他们的一个 '好奇'。",
+                    "description": "道具媒介的接触与好奇"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与右边的朋友进行 '单指头顶' 挑战：用一只手指碰触彼此的头顶 10 秒，期间尝试同时眨眼 3 次。",
+                    "description": "头部的轻微接触与同步"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的手掌心，'覆盖' 住你左边朋友的手掌心 15 秒，期间你分享一个你最近 '感到温暖' 的瞬间。",
+                    "description": "手掌的覆盖与情感温暖"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请在座的每一个人轮流用他们的 '小拇指' 轻轻地碰触你的小拇指，并说一个 '奇怪的爱好'。",
+                    "description": "小拇指的连接与爱好分享"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用一只手抓住你右边朋友的手腕，用 30 秒的时间，向大家推销 '健康生活方式' 的好处。",
+                    "description": "手腕接触与健康主题"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "闭上眼睛，让在座的所有人轮流对你 '悄悄耳语' 一句赞美，你必须猜出是哪个人说的。",
+                    "description": "近距离的听觉与猜谜"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你面前的叉子或勺子，轻轻地 '敲击' 你对面的朋友的桌面 3 次，每次敲击时说出一个 '你欣赏 TA 的理由'。",
+                    "description": "道具的节奏与赞美"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请一位朋友帮你将写有你 '一个感谢对象' 的纸条，用夹子夹在你的衣领上 5 分钟。",
+                    "description": "标记与公开感谢"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与你对面的朋友，用彼此的手指尖互相 '画' 一个爱心，并要求 TA 评论你画得怎么样。",
+                    "description": "指尖的共同创作与反馈"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "请你右边的朋友用手掌 '虚晃' 在你头上 10 秒，同时你必须像 '受到魔法' 一样做出一个夸张的表情。",
+                    "description": "非接触的肢体模仿与表演"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "用你的食指和中指，在左边朋友的手心 '写' 下一个你认为最能代表 '友谊' 的词语。",
+                    "description": "手心的书写与友谊主题"
+                },
+                {
+                    "type": "adventure",
+                    "theme": "餐桌破冰与轻度肢体互动",
+                    "content": "与右边的朋友用一只手完成一次 '双人握手'，并保持 30 秒，期间尝试共同回忆一个最近发生的社会热点。",
+                    "description": "持续的握手与共同话题"
+                }
+                // ... 请在此处粘贴其余的深入版大冒险 ...
+            ]
+        }
+    };
+
+    // =================================================================
+    // 2. 全局状态与初始化
+    // =================================================================
+    let isNonRepeatMode = true; // 默认开启不重复模式
+    let currentDeepType = 'truth'; // 深入版默认类型
+
+    // 全局跟踪对象：存储当前还剩下多少未抽取的题目（用于不重复模式）
+    let REMAINING_POOL = {};
+
+    // 初始化所有卡池（将原始数据复制到剩余卡池中）
+    function initializePools() {
+        REMAINING_POOL.basic = {};
+        REMAINING_POOL.deep = {};
+
+        REMAINING_POOL.basic.truth = [...PLACEHOLDER_DATA.basic.truth];
+        REMAINING_POOL.basic.dare = [...PLACEHOLDER_DATA.basic.dare];
+
+        REMAINING_POOL.deep.truth = [...PLACEHOLDER_DATA.deep.truth];
+        REMAINING_POOL.deep.dare = [...PLACEHOLDER_DATA.deep.dare];
+
+        console.log("卡池已重置/初始化完成。");
+    }
+
+    // 页面加载时执行初始化
+    initializePools();
+
+
+    // =================================================================
+    // 3. 核心功能函数
+    // =================================================================
+
+    // UI 开关控制
+    function setNonRepeatMode(checked) {
+        isNonRepeatMode = checked;
+        const modeText = checked ? "已开启不重复模式 (抽完一轮才重置)" : "已关闭不重复模式 (可能重复)";
+        console.log(modeText);
+        alert(modeText + "，重置所有卡池。");
+        initializePools(); // 模式切换时，重置卡池以避免混乱
+    }
+
+    // 深入版类型切换逻辑
+    function setDeepType(type) {
+        currentDeepType = type;
+        const btnTruth = document.getElementById('deepTruthBtn');
+        const btnDare = document.getElementById('deepDareBtn');
+        const drawBtn = document.getElementById('deepDrawBtn');
+
+        btnTruth.classList.remove('active');
+        btnDare.classList.remove('active');
+
+        if (type === 'truth') {
+            btnTruth.classList.add('active');
+            drawBtn.textContent = '抽取真心话';
+            drawBtn.className = 'draw-btn btn-truth';
+        } else {
+            btnDare.classList.add('active');
+            drawBtn.textContent = '抽取大冒险';
+            drawBtn.className = 'draw-btn btn-dare';
+        }
+        const resultBox = document.getElementById('deepResultBox');
+        resultBox.innerHTML = '<div class="result-content">已切换类型，请开始抽取！</div>';
+    }
+
+    // 核心抽签逻辑 (整合了重复与不重复模式)
+    function draw(version, type) {
+        let poolToDrawFrom;
+        let sourcePool = PLACEHOLDER_DATA[version][type];
+
+        if (isNonRepeatMode) {
+            // 不重复模式：使用 REMAINING_POOL
+            poolToDrawFrom = REMAINING_POOL[version][type];
+
+            // 检查卡池是否抽空
+            if (poolToDrawFrom.length === 0) {
+                // 重置卡池
+                poolToDrawFrom = [...sourcePool];
+                REMAINING_POOL[version][type] = poolToDrawFrom;
+
+                alert(`🎉 ${version === 'basic' ? '基础版' : '深入版'} ${type === 'truth' ? '真心话' : '大冒险'} 卡池已抽完一轮，已自动重置！`);
+            }
+        } else {
+            // 重复模式：直接使用原始 SOURCE_POOL
+            poolToDrawFrom = sourcePool;
+        }
+
+        if (!poolToDrawFrom || poolToDrawFrom.length === 0) {
+            alert("数据池为空，无法抽取！");
+            return;
+        }
+
+        const randomIndex = Math.floor(Math.random() * poolToDrawFrom.length);
+        const selectedItem = poolToDrawFrom[randomIndex];
+
+        // 如果是不重复模式，则从剩余卡池中移除该题目
+        if (isNonRepeatMode) {
+            poolToDrawFrom.splice(randomIndex, 1);
+        }
+
+        // 结果渲染（与原代码相同）
+        const resultBoxId = version + 'ResultBox';
+        const resultBox = document.getElementById(resultBoxId);
+
+        resultBox.className = 'result-box';
+        resultBox.classList.add(type === 'truth' ? 'result-type-truth' : 'result-type-dare');
+
+        const title = type === 'truth' ? '真心话' : '大冒险';
+
+        resultBox.innerHTML = `
+                <div class="result-title">${title}</div>
+                <div class="result-content">${selectedItem.content}</div>
+                <div class="result-description">${selectedItem.description || ''}</div>
+            `;
+
+        // 动画效果
+        resultBox.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+            resultBox.style.transform = 'scale(1)';
+        }, 50);
+    }
+
+    // Tab 切换逻辑
+    document.querySelectorAll('.tab-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.content-container').forEach(content => content.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById(this.dataset.tab).classList.add('active');
+        });
+    });
+
+    // 初始化深入版按钮状态
+    setDeepType('truth');
+</script>
+</body>
+</html>
